@@ -9,6 +9,7 @@ body{
  display: flex;
 border-color: #0000002B;
 background: #f5f6fa;
+height: 100%;
 margin: 0;
 padding: 0;
 }
@@ -16,12 +17,14 @@ padding: 0;
 .sidebar{
     
    width: 290px;
+   min-height: 100vh;
 opacity: 1;
 background: linear-gradient(149.96deg, #301F81 12.51%, #0F0441 89.53%);
 display: flex;
 flex-direction: column;
 left: 0;
 top: 0;
+transition: transform 0.3s ease;
 }
 
 .sidebar .logo{
@@ -116,6 +119,34 @@ color: white;
     box-sizing: border-box;
     background: #f7f9fb;
 }
+.page{
+    min-height: 100vh;
+display: flex;
+flex-direction: column;
+}
+
+.fa-bars{
+    position: fixed;
+    top: 15px;
+    left: 22px;
+    cursor: pointer;
+    background: navy;
+    z-index: 1001;
+}
+
+#sidebar-toggle{
+    display: none;
+}
+
+#sidebar-toggle:checked~.sidebar{
+    transform: translateX(-100%);
+}
+
+#sidebar-toggle:checked~.main{
+    margin-left: 0;
+    width: 100vw;
+}
+
 
 
 .tablecomp{
@@ -123,6 +154,7 @@ background: white;
 border-radius: 20px;
 opacity: 1;
 border-width: 1px;
+overflow: visible;
 padding-top: 5px;
 
 }
@@ -141,10 +173,8 @@ line-height: 32px;
     color: #2B3674;
 }
 
-.tablehead h3 button{
+.tablehead h3 select{
     border-radius: 8px;
-    width: 70px;
-    height: 42px;
     padding: 15px 8px 15px 8px;
     background-color: white;
     border: 1px solid #DDDDDD;
@@ -155,13 +185,6 @@ font-size: 16px;
 
 }
 
-.tablehead h3 button:hover{
-    background-color: gray;
-}
-
-.tablehead h3 button .fa-angle-down{
-    margin-left: 5px;
-}
 
 .tablehead .addb{
     width: 148px;
@@ -172,11 +195,13 @@ font-size: 16px;
     border-radius: 16px;
     font-size: 14px;
     font-weight: 600;
+    
 }
 
 
 table{
     width: 100%;
+    table-layout: fixed;
 color: #2B3674;
 font-weight: 700;
 font-size: 14px;
@@ -187,9 +212,11 @@ font-family: "DM Sans", sans-serif;
 
 table th, table td{
     text-align: left;
+    vertical-align: middle;
     padding: 10px;
 border-bottom: 1px solid #ddd;
 font-size: 14px;
+text-overflow: ellipsis;
 }
 table th{
     background: white;
@@ -201,17 +228,33 @@ table th{
 }
 
 table td.tabimg{
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    gap: 8px;
 }
 
 table td img{
     border-radius: 50%;
-    margin-right: 10px;
-    
+width: 30px;  
+height: 30px;  
+flex-shrink: 0;
 }
 
+table th:last-child,
+table td:last-child{
+    width: 60px;
+    text-align: center;
+}
 
+table th:nth-child(3),
+table td:nth-child(3){
+    white-space: normal;
+    word-break: break-word;
+}
+
+table td{
+    overflow: visible;
+}
 
 .header-row {
 display: flex;
@@ -223,6 +266,7 @@ padding-bottom: 24px;
 .header-left {
     display: flex;
     flex-direction: column ;
+
 }
 
 .header-left p{
@@ -276,7 +320,7 @@ color: #2B3674;
     justify-content: flex-end;
     gap: 8px;
     border-radius: 20px;
-    margin-top: 15px;
+    margin-top: auto;
     margin-bottom: 30px;
 }
 
@@ -351,7 +395,9 @@ padding: 10px;
 
 .more{
     position: relative;
+    overflow: visible;
     display: inline-block;
+    z-index: 10000;
 }
 
 .more-btn{
@@ -369,18 +415,20 @@ padding: 10px;
 }
 
 .menu{
-
     position: absolute;
-    top: 28px;
     right: 0;
+    min-width: 100px;
     border: 1px solid #ddd;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     background: #fff;
-    display: none;
-    z-index: 10;
+    z-index: 9999;
     background: white;
 
+}
+
+.d-none{
+    display: none;
 }
 
 .menu-item{
@@ -399,13 +447,6 @@ font-weight: 700;
 .menu-item:hover{
     background: gray;
 
-}
-
-.more:hover .menu{
-    display: block;
-width: 143px;
-height: 105px;
-background: white;
 }
 
 .menu-item .fa-solid-fa-eye{
@@ -490,7 +531,7 @@ margin-left: 5px;
     background-color: gray;
 }
 
-.searchtab .searchimg img{
+.searchtab img{
 border-radius: 50%;
 margin-right: 10px;
 margin-top: 5px;
@@ -509,4 +550,149 @@ margin-top: 5px;
 
 .searchtab .search:hover{
     background-color: silver;
+}
+
+/* add emp box */
+
+.btn-primary{
+    background: #4318FF !important;
+    border-radius: 16px !important;
+}
+
+.modal-content{
+border-radius: 22px !important;
+width: 35vw !important;
+}
+
+.upload-box{
+font-family: "DM Sans", sans-serif;
+background:#FAFCFE;
+text-align: center;
+border-radius: 12px;
+padding: 20px 20px 20px 20px;
+border: 1px dotted #B2BAD0;
+}
+
+.upload-box label{
+color: #4318FF;
+font-weight: 600;
+}
+
+.fa-upload{
+color:#4318FF ;
+width: 24px;
+height: 28px;
+}
+
+.upload-box p{
+font-family: "DM Sans", sans-serif;
+color: #8F9BBA;
+font-weight: 700;
+font-size: 16px;
+line-height: 32px;
+letter-spacing: -2%;
+text-align: center;
+
+}
+
+.modal-content label{
+font-family: "DM Sans", sans-serif;
+ color: #2B3674;
+font-weight: 700;
+font-size: 16px;
+line-height: 32px;
+letter-spacing: -2%;
+text-align: center ;
+
+}
+
+#first-row{
+display: flex;
+justify-content: space-between;
+}
+
+#salutation {
+font-family: "DM Sans", sans-serif;
+color: #949DB9;
+font-weight: 400;
+font-size: 14px;
+line-height: 100%;
+letter-spacing: -2%;
+}
+
+.modal-header h5{
+color: #2B3674;
+font-family: "DM Sans", sans-serif;
+font-weight: 700;
+font-size: 24px;
+line-height: 32px;
+letter-spacing: -2%;
+}
+
+#inputCountry , #inputState{
+    
+font-family: "DM Sans", sans-serif;
+color: #949DB9;
+font-weight: 400;
+font-size: 14px;
+line-height: 100%;
+letter-spacing: -2%;
+}
+
+.btn-secondary{
+background: #FAF9FF !important;
+color: #2B3674 !important;
+font-weight: 700 !important;
+font-size: 14px !important;
+border: none !important;
+}
+
+.form-label{
+    font-weight: 500 !important;
+    font-family: "DM Sans", sans-serif !important;
+font-size: 14px !important;
+line-height: 100% !important;
+color: #2B3674 !important;
+}
+
+.me-4{
+    
+    font-weight: 500 !important;
+    font-family: "DM Sans", sans-serif !important;
+font-size: 14px !important;
+line-height: 100% !important;
+color: #2B3674 !important;
+}
+
+
+.edit-avatar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#editProfilePreview {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* Change button style */
+.change-btn {
+  padding: 10px 22px;
+  border: 1.5px dashed #B2BAD0;
+  border-radius: 12px;
+  background: #F8FAFF;
+  color: #4318FF;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.change-btn:hover {
+  background: #EEF2FF;
+  border-color: #4318FF;
 }
