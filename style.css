@@ -29,6 +29,7 @@ transition: transform 0.3s ease;
 
 .sidebar .logo{
     border-radius: 8px;
+    padding-left: 20px;
     display: flex;
     align-items: center;
     justify-content:center ;
@@ -70,6 +71,13 @@ line-height: 125%;
 .sidebar a:hover{
     background:#6650b92b;
 }
+
+.sidebar a.active{
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 15px;
+    margin-right: 15px;
+}
+
 .sidebar a .materials-symbols-outlined{
 font-size: 16px;
 font-weight: 500;
@@ -149,6 +157,8 @@ flex-direction: column;
 
 
 
+
+
 .tablecomp{
 background: white;
 border-radius: 20px;
@@ -186,21 +196,20 @@ font-size: 16px;
 }
 
 
-.tablehead .addb{
+.tablecomp #adbtn{
     width: 148px;
     height: 50px;
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 16px;
-    font-size: 14px;
-    font-weight: 600;
-    
 }
 
+.table-wrapper{
+    width: 100%;
+    overflow: visible;
+    -webkit-overflow-scrolling: touch;
+}
 
 table{
     width: 100%;
+    min-width: 900px;
     table-layout: fixed;
 color: #2B3674;
 font-weight: 700;
@@ -216,6 +225,7 @@ table th, table td{
     padding: 10px;
 border-bottom: 1px solid #ddd;
 font-size: 14px;
+white-space: nowrap;
 text-overflow: ellipsis;
 }
 table th{
@@ -248,9 +258,41 @@ table td:last-child{
 
 table th:nth-child(3),
 table td:nth-child(3){
-    white-space: normal;
+    min-width: 280px;
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     word-break: break-word;
 }
+
+table th:nth-child(1),
+table td:nth-child(1){
+    width: 70px;
+    min-width: 70px;
+    max-width: 70px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table th:nth-child(4),
+table td:nth-child(4){
+    width: 130px;
+    white-space: nowrap;
+}
+
+table th:nth-child(5),
+table td:nth-child(5){
+    width: 90px;
+    text-transform: capitalize;
+}
+
+table th:nth-child(6),
+table td:nth-child(6){
+    width: 120px;
+    white-space: nowrap;
+}
+
 
 table td{
     overflow: visible;
@@ -397,7 +439,7 @@ padding: 10px;
     position: relative;
     overflow: visible;
     display: inline-block;
-    z-index: 10000;
+    z-index: 1000;
 }
 
 .more-btn{
@@ -696,3 +738,8 @@ color: #2B3674 !important;
   background: #EEF2FF;
   border-color: #4318FF;
 }
+
+
+
+
+

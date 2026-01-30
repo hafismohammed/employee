@@ -26,7 +26,7 @@
    </div>
 
     <a href="#"><i class="fa-solid fa-house"></i>Dashboard </a>
-    <a href="#"><i class="fa-solid fa-chart-simple"></i>Employees</a>
+    <a href="#" class="active"><i class="fa-solid fa-chart-simple"></i>Employees</a>
     <a href="#"><i class="fa-solid fa-user"></i>My Profile</a>
     <a href="#"><i class="fa-solid fa-lock"></i>Logout</a>
 
@@ -67,15 +67,16 @@
         <option value="7">7</option>
         <option value="8">8</option>
         <option value="9">9</option>
-        <option value="10">10</option>
+        <option value="10" selected>10</option>
 
     </select>  out of 10</h3>
               <!-- <button class="addb" >+ Add Employee</button> -->
 
 
-              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+              <button type="button" class="btn btn-primary" id="adbtn" data-bs-toggle="modal" data-bs-target="#exampleModal">
 Add Employee</button>
 </div>
+<div class="table-wrapper">
     <table>
         <thead>
             <tr>
@@ -92,6 +93,7 @@ Add Employee</button>
         <tbody id="tbody">          
         </tbody>
     </table>
+</div>
     </div>
     </div>
 
@@ -110,7 +112,7 @@ Add Employee</button>
 
     <div class="footer-links">
             <p>© 2023  All Rights Reserved. Stackup</p>
-        <a href="#">Terms of use    ||   Privacy Policy</a> 
+        <p>Terms of use    Privacy Policy</p> 
 
 </div>
     </div>
@@ -132,6 +134,7 @@ Add Employee</button>
   accept="image/png, image/jpeg"
   hidden
 >
+<img id="imagePreview" src="m1.png" width="80" height="80" style="border-radius: 50%;">
                <label for="employeeImage" class="upload-box" tabindex="0">
   <div>
     <i class="fa-solid fa-upload"></i>
@@ -270,35 +273,6 @@ Add Employee</button>
       <label for="inputState" class="form-label">State</label>
     <select id="state" class="form-select" >
         <option>-select </option>
-
-                <option>Andhra Pradesh</option>
-                <option>Arunachal Pradesh</option>
-                <option>Assam</option>
-                <option>Bihar</option>
-                <option>Chattisgarh</option>
-                <option>Goa</option>
-                <option>Gujarat</option>
-                <option>Haryana</option>
-                <option>Himachal Pradesh</option>
-                <option>Jammu and Kashmir</option>
-                <option>Jharkhand</option>
-                <option>Karnataka</option>
-                <option>Kerala</option>
-                <option>Madhya Pradesh</option>
-                <option>Manipur</option>
-                <option>Meghalaya</option>
-                <option>Mizoram</option>
-                <option>Nagaland</option>
-                <option>Odisha</option>
-                <option>Punjab</option>
-                <option>Rajasthan</option>
-                <option>Sikkim</option>
-                <option>Tamilnadu</option>
-                <option>Telengana</option>
-                <option>Tripura</option>
-                <option>Uttar Pradesh</option>
-                <option>Uttrakhand</option>
-                <option>West Bengal</option>
 
     </select>
    

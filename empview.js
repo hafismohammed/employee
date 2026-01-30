@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const API = 'http://localhost:3000/employees';
 
+
+  let deleteEmployeeId = null;
   const params = new URLSearchParams(window.location.search);
   const empId = params.get('id');
 
@@ -19,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(emp => {
 
       document.getElementById('empName').textContent =
-        `${emp.salutation || ''} ${emp.firstname} ${emp.lastname}`;
+        ` ${emp.firstname} ${emp.lastname}`;
 
       document.getElementById('empEmail').textContent = emp.email || '-';
       document.getElementById('empGender').textContent = emp.gender || '-';
@@ -27,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('empPhone').textContent = emp.phone || '-';
       document.getElementById('empQualification').textContent = emp.qualification || '-';
       document.getElementById('empAddress').textContent = emp.address || '-';
-      document.getElementById('empUsername').textContent = emp.username || '-';
+      document.getElementById('viewUsername').textContent = emp.username || '-';
 
       if (emp.dob) {
         const dob = new Date(emp.dob);
@@ -44,3 +46,70 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 });
+
+const editBtn = document.getElementById('editDetailsBtn');
+console.log('editDetailsBtn:', editBtn);
+
+
+if (editBtn) {
+  editBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    console.log('EDIT BUTTON CLICKED');
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+
+    if (!id) {
+      alert('Missing employee ID');
+      return;
+    }
+
+    window.location.href = `index.html?edit=${id}`;
+  });
+
+}
+const deleteBtn = document.getElementById('delBtn');
+const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+if (deleteBtn) {
+  deleteBtn.addEventListener('click', () => {
+    const params = new URLSearchParams(window.location.search);
+    deleteEmployeeId = params.get('id');
+
+    if (!deleteEmployeeId) {
+      alert('Missing employee ID');
+      return;
+    }
+
+    const modal = new bootstrap.Modal(
+      document.getElementById('deleteModal')
+    );
+    modal.show();
+  });
+}
+
+if (confirmDeleteBtn) {
+  confirmDeleteBtn.addEventListener('click', async () => {
+    if (!deleteEmployeeId) return;
+
+    try {
+      const res = await fetch(
+        `http://localhost:3000/employees/${deleteEmployeeId}`,
+        { method: 'DELETE' }
+      );
+
+      if (!res.ok) throw new Error('Delete failed');
+
+      bootstrap.Modal
+        .getInstance(document.getElementById('deleteModal'))
+        .hide();
+
+      window.location.href = 'index.html';
+
+    } catch (err) {
+      console.error(err);
+      alert('Failed to delete employee');
+    }
+  });
+}

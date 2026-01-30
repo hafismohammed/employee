@@ -5,20 +5,29 @@ let allEmployees = [];
 let rowsToShow = 10;
 let currentPage = 1;
 
+
 const imageInput = document.getElementById('employeeImage');
+const imagePreview = document.getElementById('imagePreview');
+let imageBase64 = null;
 
 imageInput.addEventListener('change', () => {
   const file = imageInput.files[0];
   if (!file) return;
 
-  if (!['image/jpeg', 'image/png'].includes(file.type)) {
+  if (!file.type.startsWith('image/')) {
     alert('Only PNG or JPEG allowed');
     imageInput.value = '';
     return;
   }
 
-  console.log('Selected image:', file.name);
+  const reader = new FileReader();
+  reader.onload = () => {
+    imageBase64 = reader.result;     
+   imagePreview.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 });
+
 
 function closeAllMenus() {
   document.querySelectorAll('.menu').forEach(menu => {
@@ -145,14 +154,16 @@ const tbody = document.getElementById("tbody")
 function makeRow(emp,idx){
   const tr = document.createElement('tr');
   tr.innerHTML = `
-  <td>#${String(idx + 1).padStart(2,'0')}</td>
-  <td class="tabimg"><img src="m1.png"alt = "" width = "30" height = "30" > ${emp.firstname} ${emp.lastname} </td>
-  <td>${emp.email || ''}</td>
-    <td>${emp.phone || ''}</td>
-      <td>${emp.gender || ''}</td>
-        <td>${emp.dob || ''}</td>
-          <td>${emp.country || ''}</td>
-    <td>
+  <td data-label="Sl.no">#${String(idx + 1).padStart(2,'0')}</td>
+  <td data-label="Name" class="tabimg"><img
+   src="${emp.image || 'm1.png' }"
+   alt = "Profile" width = "30" height = "30" > ${emp.firstname} ${emp.lastname} </td>
+  <td data-label="Email">${emp.email || ''}</td>
+    <td data-label="Phone">${emp.phone || ''}</td>
+      <td data-label="Gender">${emp.gender || ''}</td>
+        <td data-label="DOB">${emp.dob || ''}</td>
+          <td data-label="Country">${emp.country || ''}</td>
+    <td data-label="Actions">
       <div class="more">
         <button type="button" class="more-btn">⋯</button>
         <div class="menu d-none">
@@ -266,7 +277,8 @@ async function addEmployee(ev) {
     country: country.value.trim(),
     state: state.value.trim(),
     city: city.value.trim(),
-    zip: zip.value.trim()
+    zip: zip.value.trim(),
+    image: imageBase64 || 'm1.png'
   };
 const requiredFields = [
   { key: 'salutation', value: salutation.value },
@@ -306,6 +318,10 @@ const saved = await res.json();
 const rows = tbody.querySelectorAll('tr').length;
 tbody.appendChild(makeRow(saved,rows));
 
+imageBase64 = null;
+imageInput.value = '';
+if (imagePreview) imagePreview.src = 'm1.png';
+
 salutation.value = '';
 firstname.value = '';
 lastname.value = '';
@@ -338,9 +354,13 @@ catch(err){
 }
 }
 window.addEventListener('DOMContentLoaded',() => {
-  
-  document.getElementById('rowsPerPage').addEventListener('change', (e) => {
-  rowsToShow = Number(e.target.value);
+  const rowsSelect =
+  document.getElementById('rowsPerPage');
+  rowsToShow = parseInt(rowsSelect.value,10);
+  currentPage = 1;
+
+  rowsSelect.addEventListener('change',(e)=>{
+      rowsToShow = parseInt(e.target.value,10);
   currentPage = 1;
   renderTable();
 });
@@ -354,7 +374,6 @@ loadEmployees();
 const changeImageBtn = document.getElementById('changeImageBtn');
 const editImageInput = document.getElementById('editImageInput');
 const editProfilePreview = document.getElementById('editProfilePreview');
-
 let editedImageBase64 = null;
 
 if (changeImageBtn && editImageInput && editProfilePreview) {
@@ -404,7 +423,6 @@ document.addEventListener('click', async (e) => {
   const moreBtn = e.target.closest('.more-btn');
   const menuItem = e.target.closest('.menu-item');
 
-  // OPEN MENU
   if (moreBtn) {
     const menu = moreBtn.closest('.more').querySelector('.menu');
 
@@ -415,31 +433,28 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
-  // VIEW
   if (menuItem?.classList.contains('view')) {
     const id = menuItem.dataset.id;
     window.location.href = `empview.html?id=${id}`;
     return;
   }
 
-  // EDIT
   if (menuItem?.classList.contains('edit')) {
     const id = menuItem.dataset.id;
     const res = await fetch(`${API}/${id}`);
     const emp = await res.json();
+    document.getElementById('editId').value = emp.id;
 
     fillEditModal(emp);
     new bootstrap.Modal(document.getElementById('editModal')).show();
     return;
   }
 
-  // DELETE
   if (menuItem?.classList.contains('delete')) {
     openDeleteConfirm(menuItem.dataset.id);
     return;
   }
 
-  // CLOSE MENU ONLY IF CLICKED OUTSIDE
   if (
     !e.target.closest('.more') &&
     !e.target.closest('.menu') &&
@@ -475,21 +490,27 @@ try{
     
   };
 
-  await fetch(`${API}/${id}`, {
-    method: 'PUT',
+  const res = await fetch(`${API}/${id}`, {
+    method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(updatedEmp)
   });
 
-  bootstrap.Modal.getInstance(
-    document.getElementById('editModal')
-  ).hide();
+  if (!res.ok) throw new Error('update failed');
+
+  const modalEl = document.getElementById('editModal');
+const modal =
+  bootstrap.Modal.getInstance(modalEl) ||
+  new bootstrap.Modal(modalEl);
+
+modal.hide();
 
   editedImageBase64 = null;  
     loadEmployees();
+
 }catch (err) {
-  console.error(err);
-  alert('failed to updater employee')
+  console.error('EDIT ERROR:', err);
+  alert(err.message);
 }
 });
 
@@ -514,3 +535,63 @@ searchInput.addEventListener('keydown', (e) => {
     alert('Employee not found');
   }
 });
+
+const countrySelect = document.getElementById("country");
+const stateSelect = document.getElementById("state");
+
+countrySelect.addEventListener("change", () => {
+  const selectedCountry = countrySelect.value;
+
+  stateSelect.innerHTML = `<option value="">-select-</option>`;
+
+  if (!stateData[selectedCountry]) return;
+
+  stateData[selectedCountry].forEach(state => {
+    const option = document.createElement("option");
+    option.value = state;
+    option.textContent = state;
+    stateSelect.appendChild(option);
+  });
+});
+
+const stateData = {
+  India: [
+   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat",
+    "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland",
+    "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand",  "West Bengal",
+  "Andaman and Nicobar Islands",  "Chandigarh",  "Dadra and Nagar Haveli and Daman and Diu",  "Delhi",  "Jammu and Kashmir",  "Ladakh", "Lakshadweep","Puducherry"
+  ],
+  USA: [
+    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
+    "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
+    "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
+    "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+    "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+  ],
+  UK: [
+    "England","Scotland","Wales","Northern Ireland"
+  ],
+  UAE: [
+    "Abu Dhabi","Dubai","Sharjah","Ajman","Umm Al Quwain","Ras Al Khaimah","Fujairah"
+  ],
+  France: ["Auvergne-Rhône-Alpes", "Bourgogne-Franche-Comté", "Brittany", "Centre-Val de Loire",
+  "Corsica", "Grand Est", "Hauts-de-France","Île-de-France","Normandy",
+  "Nouvelle-Aquitaine", "Occitanie", "Pays de la Loire", "Provence-Alpes-Côte d Azur", "Guadeloupe", "Martinique", "French Guiana", "Réunion", "Mayotte"
+],
+Germany: [
+  "Baden-Württemberg", "Bavaria (Bayern)", "Berlin", "Brandenburg", "Bremen","Hamburg",
+  "Hesse (Hessen)", "Lower Saxony (Niedersachsen)", "Mecklenburg-Vorpommern", "North Rhine-Westphalia (Nordrhein-Westfalen)",
+  "Rhineland-Palatinate (Rheinland-Pfalz)", "Saarland", "Saxony (Sachsen)", "Saxony-Anhalt (Sachsen-Anhalt)", "Schleswig-Holstein", "Thuringia (Thüringen)"
+],
+Spain: [
+  "Andalusia (Andalucía)", "Aragon (Aragón)", "Asturias",
+  "Balearic Islands (Islas Baleares)", "Basque Country (País Vasco)", "Canary Islands (Islas Canarias)", "Cantabria",
+  "Castile and León (Castilla y León)", "Castile-La Mancha (Castilla-La Mancha)", "Catalonia (Cataluña)","Extremadura",
+  "Galicia", "Madrid","Murcia","Navarre (Navarra)", "La Rioja", "Valencia (Comunidad Valenciana)", "Ceuta","Melilla "
+],
+Canada: [
+  "Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador", "Nova Scotia",
+  "Ontario", "Prince Edward Island","Quebec", "Saskatchewan",  "Northwest Territories", "Nunavut","Yukon"
+]
+};
+
